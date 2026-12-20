@@ -1,45 +1,43 @@
 import { Suspense, lazy, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { ERP_ROUTES } from './routes/erpManifest';
+import { ROLE_MANIFEST } from './routes/roleManifest';
 import RoleGuard from './components/RoleGuard';
-import ErpLayout from './layouts/ErpLayout';
+import ImsLayout from './layouts/ImsLayout';
 
 const pageModules = import.meta.glob('./pages/*/*.jsx');
 
-const lazyComponents = Object.fromEntries(
-  ERP_ROUTES.map((route) => {
-    const globKey = route.importPath.replace('../', './');
-    const loader = pageModules[globKey];
-    return [route.path, loader ? lazy(loader) : null];
-  })
-);
-
 export default function App() {
-  const [userRole, setUserRole] = useState('SUPER_ADMIN');
+  const [role, setRole] = useState('admin');
 
   return (
     <BrowserRouter>
-      <Suspense fallback={<div className="p-6 text-sm text-slate-500">Loading module...</div>}>
+      <Suspense fallback={<div className="p-6 text-sm text-slate-500">Loading...</div>}>
         <Routes>
-          <Route element={<ErpLayout userRole={userRole} onRoleChange={setUserRole} />}>
-            {ERP_ROUTES.map((route) => {
-              const PageComponent = lazyComponents[route.path];
-              if (!PageComponent) return null;
+          <Route element={<ImsLayout role={role} onRoleChange={setRole} />}>
+            {(['admin', 'sales']).flatMap((roleKey) =>
+              ROLE_MANIFEST[roleKey].map((item) => {
+                const loader = pageModules[item.importPath.replace('../', './')];
+                const Component = loader ? lazy(loader) : null;
+                if (!Component) return null;
 
-              return (
-                <Route
-                  key={route.path}
-                  path={route.path}
-                  element={
-                    <RoleGuard allowedRoles={route.roles} userRole={userRole}>
-                      <PageComponent />
-                    </RoleGuard>
-                  }
-                />
-              );
-            })}
+                return (
+                  <Route
+                    key={item.path}
+                    path={item.path}
+                    element={
+                      <RoleGuard role={role} allowedRole={roleKey}>
+                        <Component />
+                      </RoleGuard>
+                    }
+                  />
+                );
+              })
+            )}
           </Route>
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route
+            path="*"
+            element={<Navigate to={role === 'admin' ? '/admin/dashboard' : '/sales/dashboard'} replace />}
+          />
         </Routes>
       </Suspense>
     </BrowserRouter>

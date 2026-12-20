@@ -1,8 +1,8 @@
 import { Navigate } from 'react-router-dom';
 
-export default function RoleGuard({ allowedRoles = [], userRole, children }) {
-  if (!userRole || !allowedRoles.includes(userRole)) {
-    return <Navigate to="/" replace />;
+export default function RoleGuard({ role, allowedRole, children }) {
+  if (role !== allowedRole) {
+    return <Navigate to={role === 'admin' ? '/admin/dashboard' : '/sales/dashboard'} replace />;
   }
   return children;
 }
