@@ -1,5 +1,12 @@
 import { useState } from 'react';
-import { APPHIVE_PRESET_AUTH, saveImsConfig } from '../../config/apphiveSecret';
+import { APPHIVE_PRESET_AUTH, DEFAULT_APPHIVE_LOGO, saveImsConfig } from '../../config/apphiveSecret';
+
+function readImageAsDataUrl(file, onLoaded) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => onLoaded(String(reader.result || ''));
+  reader.readAsDataURL(file);
+}
 
 export default function ApphivePortalPage({ config, onConfigChange }) {
   const [unlocked, setUnlocked] = useState(
@@ -13,6 +20,7 @@ export default function ApphivePortalPage({ config, onConfigChange }) {
   const [draft, setDraft] = useState({
     brandName: config.brandName,
     logoDataUrl: config.logoDataUrl,
+    loginBgDataUrl: config.loginBgDataUrl || '',
     primaryColor: config.primaryColor,
     maxSalesUsers: config.maxSalesUsers,
   });
@@ -31,40 +39,34 @@ export default function ApphivePortalPage({ config, onConfigChange }) {
     }
   };
 
-  const handleLogoFile = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      setDraft((prev) => ({ ...prev, logoDataUrl: String(reader.result || '') }));
-    };
-    reader.readAsDataURL(file);
-  };
-
   const handleSave = (e) => {
     e.preventDefault();
     const next = {
       ...config,
       brandName: draft.brandName.trim() || 'Apphive IMS Local',
       logoDataUrl: draft.logoDataUrl,
+      loginBgDataUrl: draft.loginBgDataUrl,
       primaryColor: draft.primaryColor || '#0f172a',
       maxSalesUsers: Math.max(0, Number(draft.maxSalesUsers) || 0),
     };
     saveImsConfig(next);
     onConfigChange(next);
-    setSavedMsg('Saved logo, color, and Sales Desktop user capacity.');
+    setSavedMsg('Saved main logo, login background, color, and Sales Desktop capacity.');
     setTimeout(() => setSavedMsg(''), 2500);
   };
 
   if (!unlocked) {
     return (
-      <section className="p-6 max-w-md mx-auto mt-10">
-        <div className="rounded-lg border border-slate-200 bg-white p-6 space-y-4">
-          <div>
-            <h1 className="text-lg font-semibold">Apphive Master Access</h1>
-            <p className="text-xs text-slate-500 mt-1">
-              Preset ID: <span className="font-mono">{APPHIVE_PRESET_AUTH.id}</span>
-            </p>
+      <section className="p-4 sm:p-6 max-w-md mx-auto mt-8">
+        <div className="rounded-lg border border-slate-200 bg-white p-6 space-y-4 shadow-sm">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h1 className="text-lg font-semibold">Apphive Master Access</h1>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Preset ID: <span className="font-mono">{APPHIVE_PRESET_AUTH.id}</span>
+              </p>
+            </div>
+            <img src={DEFAULT_APPHIVE_LOGO} alt="AppHive" className="h-9 w-auto object-contain" />
           </div>
 
           <form onSubmit={handleUnlock} className="space-y-3">
@@ -102,8 +104,8 @@ export default function ApphivePortalPage({ config, onConfigChange }) {
   }
 
   return (
-    <section className="p-6 max-w-2xl space-y-6">
-      <div className="flex items-center justify-between">
+    <section className="p-4 sm:p-6 max-w-3xl space-y-6">
+      <div className="flex items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-semibold">Apphive Master Controls</h1>
           <p className="text-xs text-slate-500">
@@ -116,15 +118,18 @@ export default function ApphivePortalPage({ config, onConfigChange }) {
             sessionStorage.removeItem('apphive_unlocked');
             setUnlocked(false);
           }}
-          className="rounded border border-slate-300 px-3 py-1.5 text-xs"
+          className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs"
         >
           Lock
         </button>
       </div>
 
-      <form onSubmit={handleSave} className="rounded-lg border border-slate-200 bg-white p-5 space-y-4">
+      <form
+        onSubmit={handleSave}
+        className="rounded-lg border border-slate-200 bg-white p-5 space-y-5 shadow-sm"
+      >
         <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">IMS Name</label>
+          <label className="block text-xs font-medium text-slate-700 mb-1">IMS / Client Name</label>
           <input
             type="text"
             value={draft.brandName}
@@ -133,19 +138,75 @@ export default function ApphivePortalPage({ config, onConfigChange }) {
           />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Brand Logo</label>
-            <input type="file" accept="image/*" onChange={handleLogoFile} className="text-xs" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="rounded border border-slate-200 p-3.5 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold text-slate-700">Main Logo (Left on Login)</label>
+              {draft.logoDataUrl && (
+                <button
+                  type="button"
+                  onClick={() => setDraft((p) => ({ ...p, logoDataUrl: '' }))}
+                  className="text-[11px] text-rose-600"
+                >
+                  Remove
+                </button>
+              )}
+            </div>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) =>
+                readImageAsDataUrl(e.target.files?.[0], (url) =>
+                  setDraft((p) => ({ ...p, logoDataUrl: url }))
+                )
+              }
+              className="text-xs w-full"
+            />
             {draft.logoDataUrl && (
               <img
                 src={draft.logoDataUrl}
-                alt="IMS logo preview"
-                className="mt-2 h-10 w-auto rounded border border-slate-200 object-contain p-1"
+                alt="Main logo preview"
+                className="h-12 w-auto rounded border border-slate-200 bg-slate-50 object-contain p-1"
               />
             )}
           </div>
 
+          <div className="rounded border border-slate-200 p-3.5 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold text-slate-700">
+                Login Background Image
+              </label>
+              {draft.loginBgDataUrl && (
+                <button
+                  type="button"
+                  onClick={() => setDraft((p) => ({ ...p, loginBgDataUrl: '' }))}
+                  className="text-[11px] text-rose-600"
+                >
+                  Remove
+                </button>
+              )}
+            </div>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) =>
+                readImageAsDataUrl(e.target.files?.[0], (url) =>
+                  setDraft((p) => ({ ...p, loginBgDataUrl: url }))
+                )
+              }
+              className="text-xs w-full"
+            />
+            {draft.loginBgDataUrl && (
+              <img
+                src={draft.loginBgDataUrl}
+                alt="Login background preview"
+                className="h-20 w-full rounded border border-slate-200 object-cover"
+              />
+            )}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1">Primary Color</label>
             <div className="flex items-center gap-2">
@@ -163,19 +224,19 @@ export default function ApphivePortalPage({ config, onConfigChange }) {
               />
             </div>
           </div>
-        </div>
 
-        <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">
-            Sales Desktop User Creation Capacity
-          </label>
-          <input
-            type="number"
-            min="0"
-            value={draft.maxSalesUsers}
-            onChange={(e) => setDraft((p) => ({ ...p, maxSalesUsers: e.target.value }))}
-            className="w-40 rounded border border-slate-300 px-3 py-2 text-sm"
-          />
+          <div>
+            <label className="block text-xs font-medium text-slate-700 mb-1">
+              Sales Desktop User Capacity
+            </label>
+            <input
+              type="number"
+              min="0"
+              value={draft.maxSalesUsers}
+              onChange={(e) => setDraft((p) => ({ ...p, maxSalesUsers: e.target.value }))}
+              className="w-full rounded border border-slate-300 px-3 py-2 text-sm"
+            />
+          </div>
         </div>
 
         {savedMsg && <p className="text-xs text-emerald-700">{savedMsg}</p>}

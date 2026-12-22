@@ -1,0 +1,285 @@
+.ims-login-page {
+  --ims-accent: #16a34a;
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(16px, 4vw, 40px);
+  overflow-x: hidden;
+  background-color: #0f172a;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.ims-login-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.34) 0%, rgba(15, 23, 42, 0.52) 100%);
+  backdrop-filter: blur(1.5px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ims-login-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 460px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  border-radius: 6px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.32);
+  padding: 28px 34px 32px;
+}
+
+.ims-login-logos {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 20px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.ims-login-brand-slot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ims-login-brand-img {
+  max-height: 54px;
+  max-width: 165px;
+  width: auto;
+  object-fit: contain;
+}
+
+.ims-login-brand-fallback {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.2;
+}
+
+.ims-login-apphive-badge {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+.ims-login-apphive-img {
+  height: 46px;
+  width: auto;
+  max-width: 132px;
+  object-fit: contain;
+}
+
+.ims-login-title {
+  margin: 0 0 18px;
+  font-size: 22px;
+  font-weight: 600;
+  color: #1e293b;
+  letter-spacing: -0.015em;
+}
+
+.ims-login-role-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.ims-role-pill {
+  padding: 8px 10px;
+  border-radius: 4px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.ims-role-pill[aria-pressed="true"] {
+  background: var(--ims-primary, #0f172a);
+  border-color: var(--ims-primary, #0f172a);
+  color: #ffffff;
+}
+
+.ims-login-row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.ims-login-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #334155;
+}
+
+.ims-login-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ims-login-input {
+  width: 100%;
+  height: 38px;
+  padding: 0 38px 0 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 3px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ims-login-input:focus {
+  border-color: var(--ims-primary, #0f172a);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ims-primary, #0f172a) 16%, transparent);
+}
+
+.ims-login-icon-btn {
+  position: absolute;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.ims-login-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 6px 0 18px;
+  font-size: 12px;
+}
+
+.ims-login-remember {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #475569;
+  cursor: pointer;
+}
+
+.ims-login-link {
+  border: 0;
+  background: transparent;
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0;
+}
+
+.ims-login-link:hover {
+  text-decoration: underline;
+}
+
+.ims-login-error {
+  margin-bottom: 14px;
+  padding: 9px 12px;
+  border-radius: 4px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 12.5px;
+}
+
+.ims-login-actions {
+  display: flex;
+  justify-content: center;
+}
+
+.ims-login-submit {
+  min-width: 140px;
+  height: 40px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--ims-accent);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(22, 163, 74, 0.28);
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.ims-login-submit:hover {
+  filter: brightness(0.95);
+}
+
+.ims-login-submit:active {
+  transform: translateY(1px);
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+  .ims-login-card {
+    max-width: 440px;
+    padding: 24px 26px 28px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 560px) {
+  .ims-login-card {
+    padding: 20px 18px 24px;
+  }
+
+  .ims-login-logos {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .ims-login-brand-img {
+    max-height: 42px;
+    max-width: 132px;
+  }
+
+  .ims-login-apphive-img {
+    height: 36px;
+    max-width: 108px;
+  }
+
+  .ims-login-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .ims-login-submit {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ims-role-pill,
+  .ims-login-input,
+  .ims-login-submit {
+    transition: none;
+  }
+}

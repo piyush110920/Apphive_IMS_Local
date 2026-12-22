@@ -1,90 +1,428 @@
 export const ROLE_MANIFEST = {
-  "admin": [
+  admin: [
     {
-      "key": "Dashboard",
-      "label": "DASHBOARD",
-      "path": "/admin/dashboard",
-      "importPath": "../pages/admin/DashboardPage.jsx"
+      key: 'Dashboard',
+      label: 'DASHBOARD',
+      path: '/admin/dashboard',
+      importPath: '../pages/admin/DashboardPage.jsx',
+      children: [],
     },
     {
-      "key": "Inventory",
-      "label": "INVENTORY",
-      "path": "/admin/inventory",
-      "importPath": "../pages/admin/InventoryPage.jsx"
+      key: 'Notifications',
+      label: 'NOTIFICATIONS',
+      path: '/admin/notifications',
+      importPath: '../pages/admin/NotificationsPage.jsx',
+      children: [],
     },
     {
-      "key": "Purchase",
-      "label": "PURCHASE",
-      "path": "/admin/purchase",
-      "importPath": "../pages/admin/PurchasePage.jsx"
+      key: 'Inventory',
+      label: 'INVENTORY',
+      path: '/admin/inventory',
+      importPath: '../pages/admin/InventoryPage.jsx',
+      children: [
+        {
+          key: 'ProductsCategory',
+          label: 'Products & Category',
+          path: '/admin/inventory/products-category',
+          importPath: '../pages/admin/inventory/ProductsCategoryPage.jsx',
+        },
+        {
+          key: 'BrandManufacturer',
+          label: 'Brand & Manufacturer',
+          path: '/admin/inventory/brand-manufacturer',
+          importPath: '../pages/admin/inventory/BrandManufacturerPage.jsx',
+        },
+        {
+          key: 'ExpiryManagement',
+          label: 'Expiry Management',
+          path: '/admin/inventory/expiry-management',
+          importPath: '../pages/admin/inventory/ExpiryManagementPage.jsx',
+        },
+        {
+          key: 'BarcodeSku',
+          label: 'Barcode & SKU',
+          path: '/admin/inventory/barcode-sku',
+          importPath: '../pages/admin/inventory/BarcodeSkuPage.jsx',
+        },
+      ],
     },
     {
-      "key": "Sales",
-      "label": "SALES",
-      "path": "/admin/sales",
-      "importPath": "../pages/admin/SalesPage.jsx"
+      key: 'Purchase',
+      label: 'PURCHASE',
+      path: '/admin/purchase',
+      importPath: '../pages/admin/PurchasePage.jsx',
+      children: [
+        {
+          key: 'Suppliers',
+          label: 'Suppliers',
+          path: '/admin/purchase/suppliers',
+          importPath: '../pages/admin/purchase/SuppliersPage.jsx',
+        },
+        {
+          key: 'PurchaseOrders',
+          label: 'Purchase Orders',
+          path: '/admin/purchase/purchase-orders',
+          importPath: '../pages/admin/purchase/PurchaseOrdersPage.jsx',
+        },
+        {
+          key: 'PurchaseInvoice',
+          label: 'Purchase Invoice',
+          path: '/admin/purchase/purchase-invoice',
+          importPath: '../pages/admin/purchase/PurchaseInvoicePage.jsx',
+        },
+        {
+          key: 'PurchaseReturn',
+          label: 'Purchase Return',
+          path: '/admin/purchase/purchase-return',
+          importPath: '../pages/admin/purchase/PurchaseReturnPage.jsx',
+        },
+        {
+          key: 'SupplierPayments',
+          label: 'Supplier Payments',
+          path: '/admin/purchase/supplier-payments',
+          importPath: '../pages/admin/purchase/SupplierPaymentsPage.jsx',
+        },
+      ],
     },
     {
-      "key": "AccountsFinance",
-      "label": "ACCOUNTS & FINANCE",
-      "path": "/admin/accounts-finance",
-      "importPath": "../pages/admin/AccountsFinancePage.jsx"
+      key: 'Sales',
+      label: 'SALES',
+      path: '/admin/sales',
+      importPath: '../pages/admin/SalesPage.jsx',
+      children: [
+        {
+          key: 'Customer',
+          label: 'Customer',
+          path: '/admin/sales/customer',
+          importPath: '../pages/admin/sales/CustomerPage.jsx',
+        },
+        {
+          key: 'Billing',
+          label: 'Billing',
+          path: '/admin/sales/billing',
+          importPath: '../pages/admin/sales/BillingPage.jsx',
+        },
+        {
+          key: 'SalesInvoice',
+          label: 'Sales Invoice',
+          path: '/admin/sales/sales-invoice',
+          importPath: '../pages/admin/sales/SalesInvoicePage.jsx',
+        },
+        {
+          key: 'SalesReturn',
+          label: 'Sales Return',
+          path: '/admin/sales/sales-return',
+          importPath: '../pages/admin/sales/SalesReturnPage.jsx',
+        },
+        {
+          key: 'CustomerPayment',
+          label: 'Customer Payment',
+          path: '/admin/sales/customer-payment',
+          importPath: '../pages/admin/sales/CustomerPaymentPage.jsx',
+        },
+        {
+          key: 'CreditManagement',
+          label: 'Credit Management',
+          path: '/admin/sales/credit-management',
+          importPath: '../pages/admin/sales/CreditManagementPage.jsx',
+        },
+      ],
     },
     {
-      "key": "HRMS",
-      "label": "HRMS",
-      "path": "/admin/hrms",
-      "importPath": "../pages/admin/HRMSPage.jsx"
+      key: 'AccountsFinance',
+      label: 'ACCOUNT & FINANCE',
+      path: '/admin/accounts-finance',
+      importPath: '../pages/admin/AccountsFinancePage.jsx',
+      children: [
+        {
+          key: 'Expenses',
+          label: 'Expenses',
+          path: '/admin/accounts-finance/expenses',
+          importPath: '../pages/admin/finance/ExpensesPage.jsx',
+        },
+        {
+          key: 'Income',
+          label: 'Income',
+          path: '/admin/accounts-finance/income',
+          importPath: '../pages/admin/finance/IncomePage.jsx',
+        },
+        {
+          key: 'CashBank',
+          label: 'Cash & Bank',
+          path: '/admin/accounts-finance/cash-bank',
+          importPath: '../pages/admin/finance/CashBankPage.jsx',
+        },
+        {
+          key: 'GstReport',
+          label: 'GST Report',
+          path: '/admin/accounts-finance/gst-report',
+          importPath: '../pages/admin/finance/GstReportPage.jsx',
+        },
+        {
+          key: 'ProfitLoss',
+          label: 'Profit & Loss',
+          path: '/admin/accounts-finance/profit-loss',
+          importPath: '../pages/admin/finance/ProfitLossPage.jsx',
+        },
+      ],
     },
     {
-      "key": "Reports",
-      "label": "REPORTS",
-      "path": "/admin/reports",
-      "importPath": "../pages/admin/ReportsPage.jsx"
+      key: 'HRMS',
+      label: 'HRMS',
+      path: '/admin/hrms',
+      importPath: '../pages/admin/HRMSPage.jsx',
+      children: [
+        {
+          key: 'Employee',
+          label: 'Employee',
+          path: '/admin/hrms/employee',
+          importPath: '../pages/admin/hrms/EmployeePage.jsx',
+        },
+        {
+          key: 'Attendance',
+          label: 'Attendance',
+          path: '/admin/hrms/attendance',
+          importPath: '../pages/admin/hrms/AttendancePage.jsx',
+        },
+        {
+          key: 'Shift',
+          label: 'Shift',
+          path: '/admin/hrms/shift',
+          importPath: '../pages/admin/hrms/ShiftPage.jsx',
+        },
+        {
+          key: 'LeaveManagement',
+          label: 'Leave Management',
+          path: '/admin/hrms/leave-management',
+          importPath: '../pages/admin/hrms/LeaveManagementPage.jsx',
+        },
+        {
+          key: 'Payroll',
+          label: 'Payroll',
+          path: '/admin/hrms/payroll',
+          importPath: '../pages/admin/hrms/PayrollPage.jsx',
+        },
+        {
+          key: 'PaySlips',
+          label: 'Pay Slips',
+          path: '/admin/hrms/pay-slips',
+          importPath: '../pages/admin/hrms/PaySlipsPage.jsx',
+        },
+      ],
     },
     {
-      "key": "Administration",
-      "label": "ADMINISTRATION",
-      "path": "/admin/administration",
-      "importPath": "../pages/admin/AdministrationPage.jsx"
-    }
+      key: 'Reports',
+      label: 'REPORTS',
+      path: '/admin/reports',
+      importPath: '../pages/admin/ReportsPage.jsx',
+      children: [
+        {
+          key: 'InvoiceReport',
+          label: 'Invoice Report',
+          path: '/admin/reports/invoice-report',
+          importPath: '../pages/admin/reports/InvoiceReportPage.jsx',
+        },
+        {
+          key: 'SalesReport',
+          label: 'Sales Report',
+          path: '/admin/reports/sales-report',
+          importPath: '../pages/admin/reports/SalesReportPage.jsx',
+        },
+        {
+          key: 'PurchaseReport',
+          label: 'Purchase Report',
+          path: '/admin/reports/purchase-report',
+          importPath: '../pages/admin/reports/PurchaseReportPage.jsx',
+        },
+        {
+          key: 'ExpiryReport',
+          label: 'Expiry Report',
+          path: '/admin/reports/expiry-report',
+          importPath: '../pages/admin/reports/ExpiryReportPage.jsx',
+        },
+        {
+          key: 'FinanceReport',
+          label: 'Finance Report',
+          path: '/admin/reports/finance-report',
+          importPath: '../pages/admin/reports/FinanceReportPage.jsx',
+        },
+      ],
+    },
+    {
+      key: 'Administration',
+      label: 'ADMINISTRATION',
+      path: '/admin/administration',
+      importPath: '../pages/admin/AdministrationPage.jsx',
+      children: [
+        {
+          key: 'UserManagement',
+          label: 'User Management',
+          path: '/admin/administration/user-management',
+          importPath: '../pages/admin/admin/UserManagementPage.jsx',
+        },
+        {
+          key: 'CompanySettings',
+          label: 'Company Settings',
+          path: '/admin/administration/company-settings',
+          importPath: '../pages/admin/admin/CompanySettingsPage.jsx',
+        },
+        {
+          key: 'BackupRestore',
+          label: 'Backup & Restore',
+          path: '/admin/administration/backup-restore',
+          importPath: '../pages/admin/admin/BackupRestorePage.jsx',
+        },
+        {
+          key: 'AuditLogs',
+          label: 'Audit Logs',
+          path: '/admin/administration/audit-logs',
+          importPath: '../pages/admin/admin/AuditLogsPage.jsx',
+        },
+      ],
+    },
   ],
-  "sales": [
+  sales: [
     {
-      "key": "Dashboard",
-      "label": "DASHBOARD",
-      "path": "/sales/dashboard",
-      "importPath": "../pages/sales/DashboardPage.jsx"
+      key: 'Dashboard',
+      label: 'DASHBOARD',
+      path: '/sales/dashboard',
+      importPath: '../pages/sales/DashboardPage.jsx',
+      children: [],
     },
     {
-      "key": "Inventory",
-      "label": "INVENTORY",
-      "path": "/sales/inventory",
-      "importPath": "../pages/sales/InventoryPage.jsx"
+      key: 'Notifications',
+      label: 'NOTIFICATIONS',
+      path: '/sales/notifications',
+      importPath: '../pages/sales/NotificationsPage.jsx',
+      children: [],
     },
     {
-      "key": "Purchase",
-      "label": "PURCHASE",
-      "path": "/sales/purchase",
-      "importPath": "../pages/sales/PurchasePage.jsx"
+      key: 'Inventory',
+      label: 'INVENTORY',
+      path: '/sales/inventory',
+      importPath: '../pages/sales/InventoryPage.jsx',
+      children: [
+        {
+          key: 'ProductsCategory',
+          label: 'Products & Category',
+          path: '/sales/inventory/products-category',
+          importPath: '../pages/sales/inventory/ProductsCategoryPage.jsx',
+        },
+        {
+          key: 'BrandManufacturer',
+          label: 'Brand & Manufacturer',
+          path: '/sales/inventory/brand-manufacturer',
+          importPath: '../pages/sales/inventory/BrandManufacturerPage.jsx',
+        },
+        {
+          key: 'ExpiryManagement',
+          label: 'Expiry Management',
+          path: '/sales/inventory/expiry-management',
+          importPath: '../pages/sales/inventory/ExpiryManagementPage.jsx',
+        },
+        {
+          key: 'BarcodeSku',
+          label: 'Barcode & SKU',
+          path: '/sales/inventory/barcode-sku',
+          importPath: '../pages/sales/inventory/BarcodeSkuPage.jsx',
+        },
+      ],
     },
     {
-      "key": "Sales",
-      "label": "SALES",
-      "path": "/sales/sales",
-      "importPath": "../pages/sales/SalesPage.jsx"
+      key: 'Purchase',
+      label: 'PURCHASE',
+      path: '/sales/purchase',
+      importPath: '../pages/sales/PurchasePage.jsx',
+      children: [
+        {
+          key: 'Suppliers',
+          label: 'Suppliers',
+          path: '/sales/purchase/suppliers',
+          importPath: '../pages/sales/purchase/SuppliersPage.jsx',
+        },
+        {
+          key: 'PurchaseOrders',
+          label: 'Purchase Orders',
+          path: '/sales/purchase/purchase-orders',
+          importPath: '../pages/sales/purchase/PurchaseOrdersPage.jsx',
+        },
+        {
+          key: 'PurchaseInvoice',
+          label: 'Purchase Invoice',
+          path: '/sales/purchase/purchase-invoice',
+          importPath: '../pages/sales/purchase/PurchaseInvoicePage.jsx',
+        },
+        {
+          key: 'PurchaseReturn',
+          label: 'Purchase Return',
+          path: '/sales/purchase/purchase-return',
+          importPath: '../pages/sales/purchase/PurchaseReturnPage.jsx',
+        },
+        {
+          key: 'SupplierPayments',
+          label: 'Supplier Payments',
+          path: '/sales/purchase/supplier-payments',
+          importPath: '../pages/sales/purchase/SupplierPaymentsPage.jsx',
+        },
+      ],
     },
     {
-      "key": "MyReport",
-      "label": "MY REPORT",
-      "path": "/sales/my-report",
-      "importPath": "../pages/sales/MyReportPage.jsx"
+      key: 'Sales',
+      label: 'SALES',
+      path: '/sales/sales',
+      importPath: '../pages/sales/SalesPage.jsx',
+      children: [
+        {
+          key: 'Customer',
+          label: 'Customer',
+          path: '/sales/sales/customer',
+          importPath: '../pages/sales/sales/CustomerPage.jsx',
+        },
+        {
+          key: 'Billing',
+          label: 'Billing',
+          path: '/sales/sales/billing',
+          importPath: '../pages/sales/sales/BillingPage.jsx',
+        },
+        {
+          key: 'SalesInvoice',
+          label: 'Sales Invoice',
+          path: '/sales/sales/sales-invoice',
+          importPath: '../pages/sales/sales/SalesInvoicePage.jsx',
+        },
+        {
+          key: 'SalesReturn',
+          label: 'Sales Return',
+          path: '/sales/sales/sales-return',
+          importPath: '../pages/sales/sales/SalesReturnPage.jsx',
+        },
+        {
+          key: 'CustomerPayment',
+          label: 'Customer Payment',
+          path: '/sales/sales/customer-payment',
+          importPath: '../pages/sales/sales/CustomerPaymentPage.jsx',
+        },
+        {
+          key: 'CreditManagement',
+          label: 'Credit Management',
+          path: '/sales/sales/credit-management',
+          importPath: '../pages/sales/sales/CreditManagementPage.jsx',
+        },
+      ],
     },
     {
-      "key": "MyProfile",
-      "label": "MY PROFILE",
-      "path": "/sales/my-profile",
-      "importPath": "../pages/sales/MyProfilePage.jsx"
-    }
-  ]
+      key: 'MyReport',
+      label: 'MY REPORTS',
+      path: '/sales/my-report',
+      importPath: '../pages/sales/MyReportPage.jsx',
+      children: [],
+    },
+    {
+      key: 'MyProfile',
+      label: 'MY PROFILE',
+      path: '/sales/my-profile',
+      importPath: '../pages/sales/MyProfilePage.jsx',
+      children: [],
+    },
+  ],
 };
