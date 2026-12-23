@@ -1,0 +1,325 @@
+.ims-att-page {
+  --ims-primary: #0f172a;
+  --ims-accent: #f59e0b;
+  --ims-accent-dark: #d97706;
+  padding: clamp(14px, 2.4vw, 26px);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ims-att-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.ims-att-title {
+  margin: 0;
+  font-size: clamp(1.15rem, 1.8vw, 1.45rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+}
+
+.ims-att-subtitle {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: #64748b;
+}
+
+.ims-att-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ims-att-btn-primary,
+.ims-att-btn-secondary,
+.ims-att-btn-accent {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ims-att-btn-primary {
+  background: var(--ims-primary);
+  color: #ffffff;
+}
+
+.ims-att-btn-accent {
+  background: linear-gradient(180deg, var(--ims-accent) 0%, var(--ims-accent-dark) 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
+}
+
+.ims-att-btn-secondary {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+.ims-att-btn-primary:hover,
+.ims-att-btn-accent:hover,
+.ims-att-btn-secondary:hover {
+  transform: translateY(-1px);
+}
+
+.ims-att-toast {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--ims-primary);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+}
+
+.ims-att-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ims-att-stat {
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid rgba(203, 213, 225, 0.85);
+  box-shadow:
+    0 10px 24px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.ims-att-stat-label {
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.ims-att-stat-value {
+  margin: 8px 0 0;
+  font-size: 1.48rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.ims-att-stat-meta {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: #64748b;
+}
+
+.ims-att-card {
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ffffff 0%, #f9fbfd 100%);
+  border: 1px solid rgba(203, 213, 225, 0.85);
+  box-shadow:
+    0 12px 28px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  overflow: hidden;
+}
+
+.ims-att-toolbar {
+  padding: 12px 18px;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ims-att-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.ims-att-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ims-att-search-icon {
+  position: absolute;
+  left: 10px;
+  color: #64748b;
+  pointer-events: none;
+}
+
+.ims-att-search {
+  height: 36px;
+  width: 240px;
+  padding: 0 12px 0 32px;
+  border-radius: 9px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  font-size: 12.5px;
+  color: #0f172a;
+}
+
+.ims-att-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.ims-att-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.ims-att-table th {
+  padding: 10px 10px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #475569;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ims-att-table th.is-sticky,
+.ims-att-table td.is-sticky {
+  text-align: left;
+  position: sticky;
+  left: 0;
+  background: #ffffff;
+  z-index: 2;
+  min-width: 210px;
+  border-right: 1px solid #e2e8f0;
+}
+
+.ims-att-table th.is-sticky {
+  background: #f8fafc;
+  z-index: 3;
+}
+
+.ims-att-day-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  padding: 4px 6px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.ims-att-day-btn:hover {
+  background: #e2e8f0;
+}
+
+.ims-att-day-btn.is-holiday {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #92400e;
+}
+
+.ims-att-day-btn.is-today {
+  outline: 2px solid var(--ims-primary);
+  outline-offset: -2px;
+}
+
+.ims-att-table td {
+  padding: 9px 8px;
+  border-bottom: 1px solid #f1f5f9;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.ims-att-cell-btn {
+  width: 44px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.ims-att-cell-btn:hover {
+  transform: scale(1.04);
+}
+
+.ims-att-cell-btn.is-p {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+
+.ims-att-cell-btn.is-a {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+
+.ims-att-cell-btn.is-h {
+  background: #dbeafe;
+  color: #1d4ed8;
+  border-color: #93c5fd;
+}
+
+.ims-att-cell-btn.is-hol {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fcd34d;
+}
+
+.ims-att-cell-btn.is-empty {
+  background: #f8fafc;
+  color: #94a3b8;
+  border-style: dashed;
+}
+
+.ims-att-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+@media (max-width: 1024px) {
+  .ims-att-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .ims-att-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .ims-att-search {
+    width: 100%;
+  }
+}
