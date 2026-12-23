@@ -17,8 +17,8 @@ export const ROLE_MANIFEST = {
     {
       key: 'Inventory',
       label: 'INVENTORY',
-      path: '/admin/inventory',
-      importPath: '../pages/admin/InventoryPage.jsx',
+      path: '/admin/inventory/products-category',
+      importPath: '../pages/admin/inventory/ProductsCategoryPage.jsx',
       children: [
         {
           key: 'ProductsCategory',
@@ -49,8 +49,8 @@ export const ROLE_MANIFEST = {
     {
       key: 'Purchase',
       label: 'PURCHASE',
-      path: '/admin/purchase',
-      importPath: '../pages/admin/PurchasePage.jsx',
+      path: '/admin/purchase/purchase-invoice',
+      importPath: '../pages/admin/purchase/PurchaseInvoicePage.jsx',
       children: [
         {
           key: 'Suppliers',
@@ -87,8 +87,8 @@ export const ROLE_MANIFEST = {
     {
       key: 'Sales',
       label: 'SALES',
-      path: '/admin/sales',
-      importPath: '../pages/admin/SalesPage.jsx',
+      path: '/admin/sales/billing',
+      importPath: '../pages/admin/sales/BillingPage.jsx',
       children: [
         {
           key: 'Customer',
@@ -131,8 +131,8 @@ export const ROLE_MANIFEST = {
     {
       key: 'AccountsFinance',
       label: 'ACCOUNT & FINANCE',
-      path: '/admin/accounts-finance',
-      importPath: '../pages/admin/AccountsFinancePage.jsx',
+      path: '/admin/accounts-finance/income',
+      importPath: '../pages/admin/finance/IncomePage.jsx',
       children: [
         {
           key: 'Expenses',
@@ -169,8 +169,8 @@ export const ROLE_MANIFEST = {
     {
       key: 'HRMS',
       label: 'HRMS',
-      path: '/admin/hrms',
-      importPath: '../pages/admin/HRMSPage.jsx',
+      path: '/admin/hrms/attendance',
+      importPath: '../pages/admin/hrms/AttendancePage.jsx',
       children: [
         {
           key: 'Employee',
@@ -191,12 +191,6 @@ export const ROLE_MANIFEST = {
           importPath: '../pages/admin/hrms/ShiftPage.jsx',
         },
         {
-          key: 'LeaveManagement',
-          label: 'Leave Management',
-          path: '/admin/hrms/leave-management',
-          importPath: '../pages/admin/hrms/LeaveManagementPage.jsx',
-        },
-        {
           key: 'Payroll',
           label: 'Payroll',
           path: '/admin/hrms/payroll',
@@ -213,8 +207,8 @@ export const ROLE_MANIFEST = {
     {
       key: 'Reports',
       label: 'REPORTS',
-      path: '/admin/reports',
-      importPath: '../pages/admin/ReportsPage.jsx',
+      path: '/admin/reports/finance-report',
+      importPath: '../pages/admin/reports/FinanceReportPage.jsx',
       children: [
         {
           key: 'InvoiceReport',
@@ -251,8 +245,8 @@ export const ROLE_MANIFEST = {
     {
       key: 'Administration',
       label: 'ADMINISTRATION',
-      path: '/admin/administration',
-      importPath: '../pages/admin/AdministrationPage.jsx',
+      path: '/admin/administration/company-settings',
+      importPath: '../pages/admin/admin/CompanySettingsPage.jsx',
       children: [
         {
           key: 'UserManagement',
@@ -299,8 +293,8 @@ export const ROLE_MANIFEST = {
     {
       key: 'Inventory',
       label: 'INVENTORY',
-      path: '/sales/inventory',
-      importPath: '../pages/sales/InventoryPage.jsx',
+      path: '/sales/inventory/products-category',
+      importPath: '../pages/sales/inventory/ProductsCategoryPage.jsx',
       children: [
         {
           key: 'ProductsCategory',
@@ -331,8 +325,8 @@ export const ROLE_MANIFEST = {
     {
       key: 'Purchase',
       label: 'PURCHASE',
-      path: '/sales/purchase',
-      importPath: '../pages/sales/PurchasePage.jsx',
+      path: '/sales/purchase/purchase-invoice',
+      importPath: '../pages/sales/purchase/PurchaseInvoicePage.jsx',
       children: [
         {
           key: 'Suppliers',
@@ -369,8 +363,8 @@ export const ROLE_MANIFEST = {
     {
       key: 'Sales',
       label: 'SALES',
-      path: '/sales/sales',
-      importPath: '../pages/sales/SalesPage.jsx',
+      path: '/sales/sales/billing',
+      importPath: '../pages/sales/sales/BillingPage.jsx',
       children: [
         {
           key: 'Customer',

@@ -1,8 +1,24 @@
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  scroll-behavior: smooth;
+}
+
 .ims-shell {
   --ims-primary: #0f172a;
+  --ims-accent: #f59e0b;
+  --ims-accent-dark: #d97706;
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
   background:
     radial-gradient(circle at 12% 0%, rgba(59, 130, 246, 0.08), transparent 36%),
     radial-gradient(circle at 90% 10%, rgba(16, 185, 129, 0.06), transparent 34%),
@@ -11,16 +27,17 @@
   font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-/* Top Row: Pinned Brand Header (never collapses) + Elevated Top Bar */
+/* Top Row: Pinned Brand Header + Sticky Top Bar */
 .ims-top-row {
   position: sticky;
   top: 0;
-  z-index: 50;
+  z-index: 60;
   height: 64px;
+  flex-shrink: 0;
   width: 100%;
   display: flex;
   align-items: stretch;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid rgba(148, 163, 184, 0.28);
   box-shadow:
@@ -173,17 +190,20 @@
   flex-shrink: 0;
 }
 
-/* Body Row */
+/* Body Row: Bounded to viewport below sticky header */
 .ims-body-row {
   position: relative;
   flex: 1;
+  height: calc(100dvh - 64px);
+  min-height: 0;
   display: flex;
   min-width: 0;
-  min-height: calc(100dvh - 64px);
+  overflow: hidden;
 }
 
 .ims-sidebar-rail-slot {
   width: 72px;
+  height: 100%;
   flex-shrink: 0;
   transition: width 0.22s ease;
 }
@@ -198,7 +218,7 @@
   left: 0;
   height: calc(100dvh - 64px);
   display: flex;
-  z-index: 40;
+  z-index: 45;
   pointer-events: none;
 }
 
@@ -214,6 +234,7 @@
   transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.22s ease;
   overflow-y: auto;
   overflow-x: hidden;
+  overscroll-behavior: contain;
 }
 
 .ims-sidebar-cluster.is-hovered .ims-sidebar,
@@ -246,6 +267,7 @@
   text-align: left;
   cursor: pointer;
   white-space: nowrap;
+  transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
 }
 
 .ims-nav-item-left {
@@ -274,13 +296,24 @@
   opacity: 1;
 }
 
-.ims-nav-item-btn:hover {
-  background: rgba(255, 255, 255, 0.09);
+/* Rail hover & active highlights driven by Admin theme tokens */
+.ims-nav-item-btn:hover,
+.ims-nav-item-btn:focus-visible,
+.ims-nav-item-btn.is-hovered {
+  background: color-mix(in srgb, var(--ims-accent) 22%, transparent);
   color: #ffffff;
+  box-shadow: inset 3px 0 0 var(--ims-accent);
 }
 
 .ims-nav-item-btn.is-active {
   background: var(--ims-primary);
+  color: #ffffff;
+  box-shadow: inset 3px 0 0 var(--ims-accent);
+}
+
+.ims-nav-item-btn.is-active:hover,
+.ims-nav-item-btn.is-active.is-hovered {
+  background: color-mix(in srgb, var(--ims-primary) 82%, var(--ims-accent));
   color: #ffffff;
 }
 
@@ -298,6 +331,7 @@
   flex-direction: column;
   gap: 4px;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .ims-flyout-heading {
@@ -321,6 +355,8 @@
   font-weight: 500;
   color: #e2e8f0;
   text-decoration: none;
+  border-left: 3px solid transparent;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
 }
 
 .ims-flyout-link::before {
@@ -330,13 +366,30 @@
   border-radius: 999px;
   background: #64748b;
   flex-shrink: 0;
+  transition: background 0.14s ease;
+}
+
+.ims-flyout-link:hover,
+.ims-flyout-link:focus-visible {
+  background: color-mix(in srgb, var(--ims-accent) 22%, transparent);
+  color: #ffffff;
+  border-left-color: var(--ims-accent);
+}
+
+.ims-flyout-link:hover::before,
+.ims-flyout-link:focus-visible::before {
+  background: var(--ims-accent);
 }
 
 .ims-flyout-link.is-active {
-  background: rgba(245, 158, 11, 0.18);
-  color: #fbbf24;
+  background: color-mix(in srgb, var(--ims-accent) 20%, transparent);
+  color: var(--ims-accent);
   font-weight: 700;
-  box-shadow: inset 3px 0 0 #f59e0b;
+  border-left-color: var(--ims-accent);
+}
+
+.ims-flyout-link.is-active::before {
+  background: var(--ims-accent);
 }
 
 .ims-mobile-subnav {
@@ -387,8 +440,11 @@
   top: calc(100% + 10px);
   width: 340px;
   max-width: calc(100vw - 24px);
-  max-height: calc(100dvh - 86px);
-  overflow-y: auto;
+  max-height: min(440px, calc(100dvh - 86px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overscroll-behavior: contain;
   background: #ffffff;
   border: 1px solid #dbe2ea;
   border-radius: 14px;
@@ -397,8 +453,7 @@
 }
 
 .ims-dropdown-header {
-  position: sticky;
-  top: 0;
+  flex-shrink: 0;
   padding: 12px 15px;
   border-bottom: 1px solid #eef2f6;
   display: flex;
@@ -407,13 +462,19 @@
   font-size: 12.5px;
   font-weight: 700;
   background: #f8fafc;
-  z-index: 1;
+}
+
+.ims-dropdown-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .ims-notif-item {
   width: 100%;
   text-align: left;
-  padding: 11px 15px;
+  padding: 10px 14px;
   border: 0;
   border-bottom: 1px solid #f1f5f9;
   background: #ffffff;
@@ -432,13 +493,21 @@
 }
 
 .ims-notif-title {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   color: #0f172a;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
+}
+
+.ims-notif-title-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
@@ -448,6 +517,7 @@
   border-radius: 999px;
   background: #2563eb;
   flex-shrink: 0;
+  margin-top: 4px;
 }
 
 .ims-notif-time {
@@ -456,8 +526,7 @@
 }
 
 .ims-dropdown-footer {
-  position: sticky;
-  bottom: 0;
+  flex-shrink: 0;
   display: block;
   padding: 11px 15px;
   text-align: center;
@@ -507,6 +576,7 @@
 .ims-profile-menu {
   width: 232px;
   padding: 8px;
+  overflow-y: auto;
 }
 
 .ims-profile-meta {
@@ -536,10 +606,16 @@
   margin-top: 4px;
 }
 
+/* Only main content scrolls */
 .ims-content {
   flex: 1;
+  height: 100%;
   min-width: 0;
+  overflow-y: auto;
   overflow-x: clip;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+  padding-bottom: 72px;
 }
 
 .ims-backdrop {
@@ -653,9 +729,10 @@
     text-decoration: none;
   }
 
+  .ims-mobile-subnav-link:hover,
   .ims-mobile-subnav-link.is-active {
-    color: #fbbf24;
-    background: rgba(245, 158, 11, 0.14);
+    color: var(--ims-accent);
+    background: color-mix(in srgb, var(--ims-accent) 16%, transparent);
     font-weight: 600;
   }
 

@@ -19,10 +19,25 @@ import {
   Pin,
 } from 'lucide-react';
 import { ROLE_MANIFEST } from '../routes/roleManifest';
+import {
+  filterNotificationsForSession,
+  NOTIF_STORAGE_KEY,
+  NOTIF_SYNC_EVENT,
+  resolveNotificationPortalPath,
+} from '../utils/notificationScope';
 import '../styles/layout.css';
 
-const NOTIF_STORAGE_KEY = 'apphive_ims_notifications_v1';
 const SIDEBAR_PIN_KEY = 'apphive_ims_sidebar_pinned_v1';
+
+const ADMIN_DEFAULT_TARGETS = {
+  Inventory: '/admin/inventory/products-category',
+  Purchase: '/admin/purchase/purchase-invoice',
+  Sales: '/admin/sales/billing',
+  AccountsFinance: '/admin/accounts-finance/income',
+  HRMS: '/admin/hrms/attendance',
+  Reports: '/admin/reports/finance-report',
+  Administration: '/admin/administration/company-settings',
+};
 
 const DEFAULT_NOTIFICATIONS = [
   {
@@ -30,6 +45,8 @@ const DEFAULT_NOTIFICATIONS = [
     title: 'Low stock: Paracetamol 500mg below reorder level',
     time: '5m ago',
     read: false,
+    targetRole: 'all',
+    scope: 'global',
     to: '/admin/inventory/products-category?filter=low_stock',
   },
   {
@@ -37,6 +54,8 @@ const DEFAULT_NOTIFICATIONS = [
     title: '3 batches entering near-expiry window',
     time: '24m ago',
     read: false,
+    targetRole: 'all',
+    scope: 'global',
     to: '/admin/inventory/expiry-management',
   },
   {
@@ -44,6 +63,8 @@ const DEFAULT_NOTIFICATIONS = [
     title: 'Supplier invoice #PI-1042 pending payment',
     time: '1h ago',
     read: false,
+    targetRole: 'admin',
+    adminOnly: true,
     to: '/admin/purchase/supplier-payments',
   },
   {
@@ -51,6 +72,9 @@ const DEFAULT_NOTIFICATIONS = [
     title: 'Customer credit overdue: ₹14,500',
     time: '3h ago',
     read: false,
+    targetRole: 'sales',
+    scope: 'role',
+    includeAdmin: true,
     to: '/admin/sales/credit-management',
   },
   {
@@ -58,6 +82,8 @@ const DEFAULT_NOTIFICATIONS = [
     title: 'Daily POS shift summary synced',
     time: 'Yesterday',
     read: true,
+    targetRole: 'all',
+    scope: 'global',
     to: '/admin/reports/sales-report',
   },
   {
@@ -65,6 +91,8 @@ const DEFAULT_NOTIFICATIONS = [
     title: 'Expired batch audit scheduled',
     time: '2d ago',
     read: true,
+    targetRole: 'admin',
+    adminOnly: true,
     to: '/admin/reports/expiry-report',
   },
 ];
@@ -100,12 +128,38 @@ function getNavIcon(key) {
 function loadNotifications() {
   try {
     const raw = localStorage.getItem(NOTIF_STORAGE_KEY);
-    if (!raw) return DEFAULT_NOTIFICATIONS;
+    if (raw === null) return DEFAULT_NOTIFICATIONS;
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.length ? parsed : DEFAULT_NOTIFICATIONS;
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
     return DEFAULT_NOTIFICATIONS;
   }
+}
+
+function sanitizeHex(val, fallback) {
+  const raw = String(val || '').trim();
+  return /^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/.test(raw) ? raw : fallback;
+}
+
+function isAdminOnlyLog(notif) {
+  if (!notif || typeof notif !== 'object') return false;
+  if (notif.adminOnly || String(notif.targetRole || '').toLowerCase() === 'admin') {
+    return true;
+  }
+  const type = String(notif.type || '').toLowerCase();
+  if (['backup', 'payroll', 'settings', 'audit', 'users'].includes(type)) {
+    return true;
+  }
+  const text = `${notif.title || ''} ${notif.detail || ''} ${notif.docNo || ''}`.toLowerCase();
+  return (
+    text.includes('postgresql') ||
+    text.includes('sql export') ||
+    text.includes('paid salary') ||
+    text.includes('holiday') ||
+    text.includes('sales system account') ||
+    text.includes('cfg-save') ||
+    text.includes('pg-sched')
+  );
 }
 
 export default function ImsLayout({ portal, config, session, onLogout }) {
@@ -121,46 +175,121 @@ export default function ImsLayout({ portal, config, session, onLogout }) {
     }
   });
   const [hovered, setHovered] = useState(false);
+  const [hoveredItemKey, setHoveredItemKey] = useState(null);
   const [flyoutKey, setFlyoutKey] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExpandedKey, setMobileExpandedKey] = useState('Inventory');
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [notifications, setNotifications] = useState(() => loadNotifications());
+  const [allNotifications, setAllNotifications] = useState(() =>
+    loadNotifications()
+  );
 
-  const navItems = portal === 'apphive' ? [] : ROLE_MANIFEST[portal] || [];
-  const primaryColor = config?.primaryColor || '#0f172a';
-  const salesUsersCount = Array.isArray(config?.salesUsers) ? config.salesUsers.length : 0;
+  const effectiveSession = useMemo(() => {
+    const inferredRole = portal === 'sales' ? 'sales' : portal === 'admin' ? 'admin' : session?.role;
+    return { ...(session || {}), role: session?.role || inferredRole };
+  }, [session, portal]);
+
+  const navItems = useMemo(() => {
+    const base = portal === 'apphive' ? [] : ROLE_MANIFEST[portal] || [];
+    return base.map((item) => ({
+      ...item,
+      children: (item.children || []).filter(
+        (c) =>
+          !String(c.path || '').toLowerCase().includes('/leave') &&
+          !String(c.label || '').toLowerCase().includes('leave')
+      ),
+    }));
+  }, [portal]);
+
+  const themeVars = useMemo(() => {
+    let localCfg = {};
+    try {
+      const raw =
+        localStorage.getItem('apphive_ims_config_v1') ||
+        localStorage.getItem('apphive_ims_local_config_v1');
+      if (raw) localCfg = JSON.parse(raw) || {};
+    } catch {
+      // Ignore
+    }
+    const merged = { ...localCfg, ...(config || {}) };
+    const primary = sanitizeHex(
+      merged.primaryColor || merged.theme?.primaryColor || merged.brandColor,
+      '#0f172a'
+    );
+    const accent = sanitizeHex(
+      merged.accentColor ||
+        merged.ctaColor ||
+        merged.theme?.accentColor ||
+        merged.secondaryColor,
+      '#f59e0b'
+    );
+    const accentDark = sanitizeHex(
+      merged.accentDarkColor || merged.theme?.accentDarkColor,
+      accent
+    );
+    return {
+      '--ims-primary': primary,
+      '--ims-accent': accent,
+      '--ims-accent-dark': accentDark,
+    };
+  }, [config]);
+
+  const salesUsersCount = Array.isArray(config?.salesUsers)
+    ? config.salesUsers.length
+    : 0;
   const maxSalesUsers = config?.maxSalesUsers ?? 0;
 
+  const scopedNotifications = useMemo(() => {
+    const filtered = filterNotificationsForSession(
+      allNotifications,
+      portal,
+      effectiveSession
+    );
+    if (portal === 'sales') {
+      return filtered.filter((n) => !isAdminOnlyLog(n));
+    }
+    return filtered;
+  }, [allNotifications, portal, effectiveSession]);
+
   const unreadCount = useMemo(
-    () => notifications.filter((n) => !n.read).length,
-    [notifications]
+    () => scopedNotifications.filter((n) => !n.read).length,
+    [scopedNotifications]
   );
   const topFiveNotifications = useMemo(
-    () => notifications.slice(0, 5),
-    [notifications]
+    () => scopedNotifications.slice(0, 5),
+    [scopedNotifications]
   );
 
   const activeFlyoutItem = useMemo(
     () =>
-      navItems.find((item) => item.key === flyoutKey && item.children?.length > 0) || null,
+      navItems.find(
+        (item) => item.key === flyoutKey && item.children?.length > 0
+      ) || null,
     [navItems, flyoutKey]
   );
 
   useEffect(() => {
-    try {
-      localStorage.setItem(NOTIF_STORAGE_KEY, JSON.stringify(notifications));
-    } catch {
-      // Ignore storage quota issues in LAN/private browsing
-    }
-  }, [notifications]);
+    const syncNotifs = (event) => {
+      if (Array.isArray(event?.detail)) {
+        setAllNotifications(event.detail);
+        return;
+      }
+      setAllNotifications(loadNotifications());
+    };
+    window.addEventListener('storage', syncNotifs);
+    window.addEventListener(NOTIF_SYNC_EVENT, syncNotifs);
+    return () => {
+      window.removeEventListener('storage', syncNotifs);
+      window.removeEventListener(NOTIF_SYNC_EVENT, syncNotifs);
+    };
+  }, []);
 
   useEffect(() => {
     try {
       localStorage.setItem(SIDEBAR_PIN_KEY, pinned ? '1' : '0');
     } catch {
-      // Ignore storage quota issues
+      // Ignore
     }
   }, [pinned]);
 
@@ -195,7 +324,15 @@ export default function ImsLayout({ portal, config, session, onLogout }) {
 
   const handleClusterLeave = () => {
     setHovered(false);
+    setHoveredItemKey(null);
     setFlyoutKey(null);
+  };
+
+  const resolveSectionTarget = (item) => {
+    if (portal === 'admin' && ADMIN_DEFAULT_TARGETS[item.key]) {
+      return ADMIN_DEFAULT_TARGETS[item.key];
+    }
+    return item.path;
   };
 
   const handleNavClick = (item) => {
@@ -206,29 +343,36 @@ export default function ImsLayout({ portal, config, session, onLogout }) {
     }
     setFlyoutKey(hasChildren ? item.key : null);
     setMobileOpen(false);
-    navigate(item.path);
+    navigate(resolveSectionTarget(item));
   };
 
   const handleNotificationClick = (item) => {
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === item.id ? { ...n, read: true } : n))
-    );
+    setAllNotifications((prev) => {
+      const next = prev.map((n) =>
+        n.id === item.id ? { ...n, read: true } : n
+      );
+      try {
+        localStorage.setItem(NOTIF_STORAGE_KEY, JSON.stringify(next));
+        window.dispatchEvent(new CustomEvent(NOTIF_SYNC_EVENT, { detail: next }));
+      } catch {
+        // Ignore
+      }
+      return next;
+    });
     setNotifOpen(false);
-    const target =
-      portal === 'sales' && item.to.startsWith('/admin/')
-        ? item.to.replace('/admin/', '/sales/')
-        : item.to;
-    navigate(target);
+    const fallback =
+      portal === 'sales' ? '/sales/dashboard' : '/admin/dashboard';
+    navigate(resolveNotificationPortalPath(item.to, portal, fallback));
   };
 
   const viewAllPath =
     portal === 'sales' ? '/sales/notifications' : '/admin/notifications';
   const displayName =
-    session?.username || (portal === 'sales' ? 'Sales User' : 'Admin');
+    effectiveSession?.username || (portal === 'sales' ? 'Sales User' : 'Admin');
   const initials = displayName.slice(0, 2).toUpperCase();
 
   return (
-    <div className="ims-shell" style={{ '--ims-primary': primaryColor }}>
+    <div className="ims-shell" style={themeVars}>
       <div className="ims-top-row">
         <div className="ims-brand-header">
           <div className="ims-brand-left">
@@ -299,7 +443,9 @@ export default function ImsLayout({ portal, config, session, onLogout }) {
                 }}
               >
                 <Bell size={17} />
-                {unreadCount > 0 && <span className="ims-badge">{unreadCount}</span>}
+                {unreadCount > 0 && (
+                  <span className="ims-badge">{unreadCount}</span>
+                )}
               </button>
 
               {notifOpen && (
@@ -310,21 +456,27 @@ export default function ImsLayout({ portal, config, session, onLogout }) {
                       {unreadCount} unread
                     </span>
                   </div>
-                  <div>
-                    {topFiveNotifications.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => handleNotificationClick(item)}
-                        className={`ims-notif-item ${!item.read ? 'is-unread' : ''}`}
-                      >
-                        <span className="ims-notif-title">
-                          <span>{item.title}</span>
-                          {!item.read && <span className="ims-notif-dot" />}
-                        </span>
-                        <span className="ims-notif-time">{item.time}</span>
-                      </button>
-                    ))}
+                  <div className="ims-dropdown-body">
+                    {topFiveNotifications.length === 0 ? (
+                      <div className="px-4 py-5 text-center text-xs text-slate-500">
+                        No notifications for your account.
+                      </div>
+                    ) : (
+                      topFiveNotifications.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => handleNotificationClick(item)}
+                          className={`ims-notif-item ${!item.read ? 'is-unread' : ''}`}
+                        >
+                          <span className="ims-notif-title">
+                            <span className="ims-notif-title-text">{item.title}</span>
+                            {!item.read && <span className="ims-notif-dot" />}
+                          </span>
+                          <span className="ims-notif-time">{item.time}</span>
+                        </button>
+                      ))
+                    )}
                   </div>
                   <Link
                     to={viewAllPath}
@@ -416,23 +568,27 @@ export default function ImsLayout({ portal, config, session, onLogout }) {
                 const Icon = getNavIcon(item.key);
                 const hasChildren =
                   Array.isArray(item.children) && item.children.length > 0;
+                const sectionPrefix = item.path.split('/').slice(0, 3).join('/');
                 const isRouteActive =
                   pathname === item.path ||
+                  pathname.startsWith(`${sectionPrefix}/`) ||
                   (hasChildren &&
                     item.children.some((c) => pathname.startsWith(c.path)));
+                const isHovered = hoveredItemKey === item.key;
                 const isMobileSubOpen = mobileExpandedKey === item.key;
 
                 return (
                   <div key={item.path}>
                     <button
                       type="button"
-                      onMouseEnter={() =>
-                        setFlyoutKey(hasChildren ? item.key : null)
-                      }
+                      onMouseEnter={() => {
+                        setHoveredItemKey(item.key);
+                        setFlyoutKey(hasChildren ? item.key : null);
+                      }}
                       onClick={() => handleNavClick(item)}
                       className={`ims-nav-item-btn ${
                         isRouteActive ? 'is-active' : ''
-                      }`}
+                      } ${isHovered ? 'is-hovered' : ''}`}
                       title={item.label}
                     >
                       <span className="ims-nav-item-left">
@@ -485,6 +641,7 @@ export default function ImsLayout({ portal, config, session, onLogout }) {
                   to={child.path}
                   onClick={() => {
                     setHovered(false);
+                    setHoveredItemKey(null);
                     setFlyoutKey(null);
                   }}
                   className={({ isActive }) =>
